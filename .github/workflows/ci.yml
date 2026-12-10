@@ -4,11 +4,9 @@ on:
   push:
     branches: [main]
 
-# Domyślnie GITHUB_TOKEN może tylko czytać repozytorium - więcej dostaje tylko job, który tego potrzebuje
 permissions:
   contents: read
 
-# Baza w CI istnieje kilka minut i zawiera tylko próbkę - to nie są prawdziwe sekrety
 env:
   POSTGRES_DB: breachdb
   POSTGRES_USER: breach
@@ -44,14 +42,13 @@ jobs:
       - name: Publikacja
         run: docker push --all-tags "$IMAGE"
 
-verify:
+  verify:
     needs: build-and-push
     runs-on: ubuntu-24.04
     permissions:
       contents: read
       packages: read
     env:
-      # Bez docker-compose.override.yml (konfiguracja produkcyjna) + backend z rejestru
       COMPOSE_FILE: docker-compose.yml:docker-compose.ci.yml
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
